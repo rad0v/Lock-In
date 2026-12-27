@@ -1,0 +1,14 @@
+{
+  "buildId": "fb0c0953-bb36-43eb-9ca4-5f954addb533",
+  "status": "FINISHED",
+  "apk": "https://expo.dev/artifacts/eas/HoF9ufMQ6xyMSieZhsMCYGIX5oMB_cBtHETQS-Zzx8E.apk",
+  "buildSucceeded": true,
+  "sourceMapUploadReport": true,
+  "nativeUploadTasks": [
+    "> Task :app:uploadSentryNativeSymbolsForRelease"
+  ],
+  "nativeUploadSkipped": false,
+  "debugFileUploadCounts": [
+    "Found 104 debug information files"
+  ]
+}

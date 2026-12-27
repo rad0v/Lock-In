@@ -7,8 +7,8 @@ import React, {
   useRef,
   useState,
 } from "react";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import { AppState } from "react-native";
+import { privateStorage } from "../lib/private-storage";
 import { feedback } from "../lib/feedback";
 import { useSession } from "./session";
 import { cloudRepository, localRepository } from "../data/repository";
@@ -80,14 +80,16 @@ export function DataProvider({ children }: React.PropsWithChildren) {
         setError(null);
         setNow(new Date());
         if (identity?.mode === "cloud")
-          await AsyncStorage.setItem(cacheKey, JSON.stringify(data)).catch(
-            () => {},
-          );
+          await privateStorage
+            .write(identity.key, "cache", JSON.stringify(data))
+            .catch(() => {});
       }
-    } catch {
+    } catch (cause) {
       if (alive.current && current === revision.current)
         setError(
-          "Could not refresh your commitments. Your last saved data is shown.",
+          cause instanceof Error && cause.message.includes("account connection")
+            ? cause.message
+            : "Could not refresh your commitments. Your last saved data is shown.",
         );
     } finally {
       if (alive.current && current === revision.current) {
@@ -101,7 +103,7 @@ export function DataProvider({ children }: React.PropsWithChildren) {
     const init = async () => {
       if (identity?.mode === "cloud") {
         try {
-          const raw = await AsyncStorage.getItem(cacheKey);
+          const raw = await privateStorage.read(identity.key, "cache");
           if (raw && alive.current && revision.current === 0)
             setSnapshot(JSON.parse(raw));
         } catch {

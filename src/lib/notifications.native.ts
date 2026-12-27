@@ -30,7 +30,8 @@ async function channel() {
       importance: notifications().AndroidImportance.DEFAULT,
       enableVibrate: false,
       sound: null,
-      lockscreenVisibility: notifications().AndroidNotificationVisibility.PRIVATE,
+      lockscreenVisibility:
+        notifications().AndroidNotificationVisibility.PRIVATE,
     });
 }
 export async function notificationPermission(
@@ -101,7 +102,9 @@ export function listenForReminder(
   let alive = true;
   let handled = "";
   const api = notifications();
-  const open = (response: import("expo-notifications").NotificationResponse | null) => {
+  const open = (
+    response: import("expo-notifications").NotificationResponse | null,
+  ) => {
     if (!alive || !response) return;
     const request = response.notification.request;
     if (handled === request.identifier) return;
@@ -111,7 +114,8 @@ export function listenForReminder(
       onOpen(data.attemptId, data.date);
     void api.clearLastNotificationResponseAsync().catch(() => {});
   };
-  void api.getLastNotificationResponseAsync()
+  void api
+    .getLastNotificationResponseAsync()
     .then(open)
     .catch(() => {});
   const listener = api.addNotificationResponseReceivedListener(open);

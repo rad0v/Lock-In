@@ -1,0 +1,8 @@
+{
+  "apk": "artifacts/phase-7/LockIn-0.2.0.apk",
+  "configurationBundled": {
+    "EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY": true,
+    "EXPO_PUBLIC_SUPABASE_URL": true,
+    "EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY": true
+  }
+}

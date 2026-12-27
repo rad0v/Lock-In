@@ -2,7 +2,7 @@
 
 Last updated: 16 October 2026
 
-Status key: **Not started**, **In progress**, **Complete**, **Complete (local)**, **Implemented; device verification pending**. Phases 2–6 are implemented for local testing. **Stop before Phase 7.** Clerk/Supabase connection follows Phase 6. Native device/APK gates remain pending and are not claimed as complete.
+Status key: **Not started**, **In progress**, **Complete**, **Complete (local)**, **Implemented; device verification pending**. Phases 2–6 are implemented. The user authorized the additional features and Phase 7 on 16 October. Native device and live cloud release gates remain pending and are not claimed as complete.
 
 | Phase | Status | Deliverable / completion gate | Suggested Codex setting |
 | --- | --- | --- | --- |
@@ -12,9 +12,25 @@ Status key: **Not started**, **In progress**, **Complete**, **Complete (local)**
 | 4. Dashboard and daily tracking | Complete (local) | Dashboard, filters/lists, positive binary and numeric logs, catch-up access, details/calendar, History, reload persistence. Browser journeys and Android bundle verified; device testing pending. | GPT-6.1 Sol, High |
 | 5. Commitment lifecycle | Complete (local) | Pause/resume with frozen dates, automatic/explicit failure, reflection, idempotent restart, completion/reward unlock, retained history and streaks. | GPT-6.1 Sol, High (user continued) |
 | 6. Motion and reminders | Implemented; device verification pending | Selection/press, setup/screen/modal/list/state motion, reduced motion, haptic preferences, opt-in native reminders and date routing. Logic/browser/bundle verification passed; Android delivery and feel still need a device. | GPT-6.1 Sol, High (user continued) |
-| 7. Release quality | Not started | Accessibility, reduced motion, loading and error states, security checks, device testing, and closed-test Android build. | GPT-6.1 Sol, High |
+| 7. Release quality | In progress | Startup/build configuration fixes, accessibility/loading/error and account data checks, SQL integration tests, dependency review, replacement internal APK; device and live-cloud acceptance pending. | GPT-6.1 Sol, High |
 
-The user authorized Phases 2–4 at **GPT-6.1 Sol / High**, then approved continuing through **Phases 5 and 6** after testing. The active stop is **before Phase 7**. The user selected **Clerk authentication**, with Supabase connection after Phase 6. No model handoff is needed within this authorized scope.
+The user authorized Phases 2–4 at **GPT-6.1 Sol / High**, then Phases 5–6 and Clerk/Supabase connection. On 16 October they authorized the new feature list and **Phase 7**, superseding the prior stop. No further model handoff is required within this scope.
+
+## Phase 7 and additional features — 16 October 2026
+
+- New authorized milestone: Supabase configuration → crash reporting → dependency security → final preview test, with production preparation afterward. User reports the follow-up migration and all readiness/Cron checks passed. Sentry's Expo-compatible SDK, early initialization, native handlers, source-map/native-symbol upload config, privacy filtering and preview diagnostic event are implemented for 0.2.2/code 4. Published decoder/UUID fixes plus pinned local braces/node-forge mitigations are in place; raw npm findings remain visible. Final verification/build/phone/Sentry receipt checks are in progress. See the new crash-reporting and security handoffs.
+- 0.2.2 local gates pass: clean installation, TypeScript, 56 automated tests, 15 browser journeys, Expo compatibility, web and Android/Hermes/source-map exports, security audit treatment check and native config generation. Sentry credentials authenticate and the public config/bundle/map contain no upload token. All four public values are bundled; the two locally patched tooling dependencies are absent from the runtime map. Final EAS preview submission is underway; phone/service receipt remains open.
+- Final EAS preview `fb0c0953-bb36-43eb-9ca4-5f954addb533` **finished successfully** (0.2.2/code 4). Build source maps and native symbols uploaded; native upload found 104 files and was not skipped. Downloaded APK inspection verifies version/preview environment, four public values, Sentry libraries for four ABIs, and no upload token in its bundle/app config. The APK link is in the release handoff. Implementation/build work for this milestone is complete; final phone/cloud/Sentry-event acceptance remains with the user before production preparation.
+
+- User reported an EAS preview APK closing immediately on launch. EAS preview had none of the three public configuration values; inspecting the original APK confirmed they were absent. Configured EAS preview, added a build environment gate, startup recovery/error handling, and a guarded notification listener. Final 0.2.0 preview build: `9412f0b4-dee5-42bd-98e3-17740e36aa7b`; the preceding preview was canceled after final filter/permission corrections.
+- Implemented a basic profile with name editing, destructive red accents, native splash/icon, expanded haptics and motion, and History result/path/status filters with apply/reset/cancel/empty states.
+- Added missing-token retry/denial handling and serialized private cache/draft cleanup that resists late writes after logout or account changes. Improved touch targets, secondary text contrast, busy semantics and unknown-page navigation.
+- Added isolated PostgreSQL tests against both migrations. `202610160002_release_hardening.sql` adds validation, rest-date checks, owner transaction locks, explicit RPC grants and a restricted background sweep with pg_cron scheduling. The user now reports applying it and passing every readiness check.
+- Constrained nested Expo Router to SDK 57, installed published decoder/UUID fixes and pinned local braces/node-forge mitigations. The original audit was 31 affected paths; the current raw audit is 20 high paths from the two locally mitigated upstream advisories. See `docs/dependency-security.md` for verification and maintenance requirements.
+- TypeScript, 56 automated tests, 15 browser journeys, web export and Android/Hermes/source-map export pass. Isolated SQL tests include anonymous denial, two-owner RPC/table/RLS isolation and the restricted scheduled sweep. Separate unconfigured web export verifies startup recovery; the creation regression checks dialog dismissal before navigation and single-save persistence. Native acceptance is pending.
+- Final EAS preview build `9412f0b4` finished successfully (0.2.0, Android version code 2). The APK link is in the release handoff, with a local ignored copy under `artifacts/phase-7/`. Phone launch/reminder/haptic checks still need the user's manual test.
+- See [release handoff](docs/release-checklist.md) for evidence, migration steps and phone acceptance. The user chose to test the replacement APK manually. Do not mark Phase 7 complete until the remaining gates pass.
+- Follow-up: 0.2.0 saves a new commitment but crashes during creation; reopening its details works. Version 0.2.1 (Android code 3) closes confirmation before navigating, retains the departing save state, stabilizes loading-button views, and skips exit animations during screen removal. The regression checks dialog dismissal, one save and reload persistence. Native crash reproduction/confirmation remains unavailable; replacement APK and phone retest are pending.
 
 ## Phases 5–6 implementation and verification
 
@@ -44,7 +60,7 @@ The user authorized Phases 2–4 at **GPT-6.1 Sol / High**, then approved contin
 - No Android SDK/emulator is configured here; the Android bundle compiled, but an APK and actual Android runtime have not been verified. Expo Go server/QR are prepared for the user's device test.
 - Basic Clerk/Supabase sign-in and creation work on the user's phone. Live cross-user access, persistence, and cloud lifecycle checks remain. The replacement migration was reported successful.
 - Phase 5 is now implemented locally; server authority and scheduled cloud reconciliation belong to the upcoming connection milestone.
-- Phase 6 native haptics/reminders are implemented but require Android device verification. Phase 7 release checks and dependency advisory resolution have not started.
+- Phase 6 native haptics/reminders require Android device verification. Phase 7 release checks are now underway; dependency advisories and native/live-cloud acceptance remain open.
 
 ## Phase 1 completed deliverables
 

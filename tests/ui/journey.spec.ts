@@ -122,6 +122,71 @@ test("create, log, filter, inspect history, and persist after reload", async ({
   ).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test("lock-in dismisses confirmation before navigation and never resets the departing save button", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await localSession(page);
+  await start(page, "Safe lock handoff");
+  await page.getByRole("button", { name: "SET REWARD →", exact: true }).click();
+  await page
+    .getByRole("button", { name: "A Good Coffee", exact: true })
+    .click();
+  await page
+    .getByRole("button", { name: "LOCK IN COMMITMENT →", exact: true })
+    .click();
+  await page
+    .getByRole("button", { name: "CONFIRM & LOCK", exact: true })
+    .click();
+  await page.evaluate(() => {
+    const events: {
+      url: string;
+      dialogVisible: boolean;
+      saveStillBusy: boolean | null;
+    }[] = [];
+    (window as any).lockHandoff = events;
+    const original = history.replaceState.bind(history);
+    history.replaceState = (state, unused, url) => {
+      if (
+        String(url).includes("/commitment/") &&
+        !String(url).includes("/new")
+      ) {
+        const button = Array.from(
+          document.querySelectorAll('[role="button"]'),
+        ).find((el) => el.getAttribute("aria-label") === "YES, LOCK IT");
+        const dialog = Array.from(
+          document.querySelectorAll('[dir="auto"]'),
+        ).find((el) => el.textContent === "Lock this commitment?");
+        events.push({
+          url: String(url),
+          dialogVisible: !!dialog && !!(dialog as HTMLElement).offsetParent,
+          saveStillBusy: button
+            ? button.getAttribute("aria-busy") === "true"
+            : null,
+        });
+      }
+      original(state, unused, url);
+    };
+  });
+  await page.getByRole("button", { name: "YES, LOCK IT", exact: true }).click();
+  await expect(page.getByText("Recent History", { exact: true })).toBeVisible();
+  const handoff = await page.evaluate(() => (window as any).lockHandoff);
+  expect(handoff).toHaveLength(1);
+  expect(handoff[0].dialogVisible).toBe(false);
+  expect(handoff[0].saveStillBusy).not.toBe(false);
+  const data = await page.evaluate(() =>
+    JSON.parse(localStorage.getItem("lockin.device-data.v1")!),
+  );
+  expect(data.commitments).toHaveLength(1);
+  await page.reload();
+  await expect(
+    page.getByText("Safe lock handoff", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByText("Lock this commitment?", { exact: true }),
+  ).toBeHidden();
+});
 test("numeric target saves an absolute count and survives a reopen", async ({
   page,
 }) => {

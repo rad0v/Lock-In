@@ -41,10 +41,13 @@ import {
   weekdays,
   type Draft,
   type Pace,
+  type Commitment,
 } from "../domain/commitments";
 import { useSession } from "../state/session";
 import { useData } from "../state/data";
 import { color } from "../theme";
+import { privateStorage } from "../lib/private-storage";
+import { markCrashStage, reportAppError } from "../lib/crash-reporting";
 
 const titles = [
   "Choose your\nPath",
@@ -95,6 +98,14 @@ export default function CreateCommitment() {
   const writes = useRef(Promise.resolve());
   const finished = useRef(false);
   const submitLock = useRef(false);
+  const committed = useRef<Commitment | null>(null);
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
   useEffect(() => {
     let alive = true;
     void AsyncStorage.getItem(key)
@@ -135,7 +146,11 @@ export default function CreateCommitment() {
     const raw = JSON.stringify({ draft, step, requestId: requestId.current });
     writes.current = writes.current
       .catch(() => {})
-      .then(() => AsyncStorage.setItem(key, raw))
+      .then(() =>
+        identity?.mode === "cloud"
+          ? privateStorage.write(identity.key, "draft", raw)
+          : AsyncStorage.setItem(key, raw),
+      )
       .catch(() => setError("Your draft could not be saved on this device."));
   }, [draft, step, ready, saved, key]);
   const update = (changes: Partial<Draft>) => {
@@ -214,26 +229,40 @@ export default function CreateCommitment() {
     submitLock.current = true;
     setBusy(true);
     setError("");
+    markCrashStage("commitment.save");
     try {
       const c = await create(draft, requestId.current);
+      markCrashStage("commitment.saved");
       finished.current = true;
       await writes.current;
       await AsyncStorage.removeItem(key).catch(() => {});
-      router.replace({
-        pathname: "/commitment/[id]",
-        params: { id: c.id, locked: "1" },
-      });
+      if (!mounted.current) return;
+      committed.current = c;
+      markCrashStage("commitment.dialog.close");
+      setConfirm(false);
     } catch (e) {
+      reportAppError(e, "commitment.create");
+      if (!mounted.current) return;
       setConfirm(false);
       setError(
         e instanceof Error
           ? e.message
           : "Your commitment was not saved. Please retry.",
       );
-    } finally {
       setBusy(false);
       submitLock.current = false;
     }
+  };
+  const openCommitted = () => {
+    const c = committed.current;
+    if (!mounted.current || !c) return;
+    committed.current = null;
+    // Keep the outgoing screen's loading state stable throughout replacement.
+    markCrashStage("commitment.navigate");
+    router.replace({
+      pathname: "/commitment/[id]",
+      params: { id: c.id, locked: "1" },
+    });
   };
   const openPace = (mode: "pace" | "days") => {
     setEditorError("");
@@ -551,6 +580,7 @@ export default function CreateCommitment() {
         />
         <Button
           light
+          danger
           title="Start new"
           onPress={() => {
             requestId.current = Crypto.randomUUID();
@@ -564,6 +594,7 @@ export default function CreateCommitment() {
         visible={confirm}
         title="Lock this commitment?"
         onClose={() => setConfirm(false)}
+        onHidden={openCommitted}
         busy={busy}
       >
         <Label muted>

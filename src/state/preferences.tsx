@@ -35,9 +35,11 @@ export function PreferencesProvider({ children }: React.PropsWithChildren) {
   const queue = useRef<Promise<unknown>>(Promise.resolve());
   useEffect(() => {
     let alive = true;
-    void AccessibilityInfo.isReduceMotionEnabled().then((v) => {
-      if (alive) setSystemReduced(v);
-    });
+    void AccessibilityInfo.isReduceMotionEnabled()
+      .then((v) => {
+        if (alive) setSystemReduced(v);
+      })
+      .catch(() => {});
     const listener = AccessibilityInfo.addEventListener(
       "reduceMotionChanged",
       setSystemReduced,

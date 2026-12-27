@@ -1,0 +1,15 @@
+{
+  "version": "0.2.2",
+  "versionCode": 4,
+  "publicConfigurationBundled": {
+    "EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY": true,
+    "EXPO_PUBLIC_SUPABASE_URL": true,
+    "EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY": true,
+    "EXPO_PUBLIC_SENTRY_DSN": true
+  },
+  "uploadTokenInPublicConfig": false,
+  "uploadTokenInBundle": false,
+  "uploadTokenInSourceMap": false,
+  "nodeForgeInRuntimeSources": false,
+  "bracesInRuntimeSources": false
+}

@@ -2,6 +2,15 @@
 
 Last updated: 16 October 2026. Phase 1 design contract with Phase 6 implementation notes.
 
+## Additional design changes authorized on 16 October
+
+- Basic profile extends the existing cream/card/input language with initials, editable name and read-only account details. Header account access now opens this profile; it is also linked from Settings.
+- Destructive actions use the existing `danger.foreground` red (`#BA1A1A`) as a filled confirmation button or red outline/text on a light action. Draft replacement and missed/end/sign-out controls use this variant. The user explicitly requested this change.
+- Native splash and adaptive launcher icon use a dark rounded lock mark, mint accent and focus cream canvas. The source is `assets/mark.svg`; generated PNGs are in `assets/`, with a matching branded loading state.
+- History filters use the existing rounded selection language. Result, path and attempt-status options have checked semantics; applied filters show counts and a clear action. Canceled edits do not change the results.
+- Added short icon press scaling, content entry and filter/profile state motion. Haptic choices remain separate from reduced motion. Secondary/placeholder labels use the existing darker secondary ink token for readability; sampled palette values are unchanged.
+- Pixel calibration, TalkBack, native splash appearance, system font scaling, haptic feel and motion remain phone acceptance checks. See [Phase 7 handoff](docs/release-checklist.md).
+
 ## Authority and decisions
 
 The 27 original PNGs in `design-context/` are the visual specification. Match their layout, visual hierarchy, color, borders, shadows, and component states. They have different export scales; image pixels are not automatically Android layout units.
@@ -162,4 +171,5 @@ Reduced motion: remove translation, scaling, springing, and layout movement; use
 - System reduced-motion changes are observed while running. Users can also force reduced motion; translation/scale/layout motion is removed and fades are at most 80 ms. Haptics have an independent persisted switch and are emitted only after confirmed writes for success/failure actions.
 - Settings adds opt-in reminders, time entry, native test reminder, permission/retry status and device settings access. The browser and Expo Go explain that delivery requires a compatible LockIn development build on the test phone.
 - Phase 6 screenshots are stored in `artifacts/phase-6/`. Native font/geometry, animation feel and haptic delivery remain Android device checks; no pixel-perfect native claim is made.
+- 0.2.1 creation hotfix: preserve modal exit motion, finish hiding the confirmation before opening details, and skip descendant exit layout animations when an entire native screen is removed. Wizard step and in-screen list transitions remain. Loading buttons retain the same dimensions and native child structure, with spinner/content opacity switching instead of swapping trees.
 

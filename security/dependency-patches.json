@@ -1,0 +1,81 @@
+[
+  {
+    "package": "node-forge",
+    "version": "1.4.6",
+    "file": "lib/rsa.js",
+    "advisory": "GHSA-86w9-cpqp-85rv",
+    "replacements": [
+      [
+        "obj.value.length !== 2) {",
+        "obj.value.length !== 2 ||\n            obj.value[0].value.length < 1 || obj.value[0].value.length > 2 ||\n            (obj.value[0].value.length === 2 &&\n              (obj.value[0].value[1].tagClass !== asn1.Class.UNIVERSAL ||\n               obj.value[0].value[1].type !== asn1.Type.NULL ||\n               obj.value[0].value[1].constructed ||\n               obj.value[0].value[1].value !== ''))) {"
+      ]
+    ],
+    "originalSha256": "8e16bfec1e90ebdf93faeb9c043fcd8667a27e97bd20c897f005f2ae0336b52b",
+    "patchedSha256": "fa6c1a61832fb6b0f9469986370cff703425530509ae523526a79893fe14dcbb"
+  },
+  {
+    "package": "braces",
+    "version": "3.0.3",
+    "file": "lib/lockin-depth-guard.js",
+    "advisory": "GHSA-vfj7-8cjw-p6xm",
+    "content": "'use strict';\n// Local mitigation for GHSA-vfj7-8cjw-p6xm. Traverse without recursion first.\nmodule.exports = ast => {\n  const pending = [[ast, 0]];\n  const visited = new Set();\n  let remaining = 100000;\n  while (pending.length) {\n    const [node, depth] = pending.pop();\n    if (!node || typeof node !== 'object') continue;\n    if (depth > 130 || --remaining < 0 || visited.has(node)) {\n      throw new RangeError('LOCKIN_BRACES_DEPTH_LIMIT: unsafe brace AST');\n    }\n    visited.add(node);\n    if (Array.isArray(node.nodes)) {\n      for (const child of node.nodes) pending.push([child, depth + 1]);\n    }\n  }\n};\n",
+    "originalSha256": null,
+    "patchedSha256": "3d14b41bd4576f0900abd6713d4ce872571f2307a47be11a81f6849485f5a2a2"
+  },
+  {
+    "package": "braces",
+    "version": "3.0.3",
+    "file": "lib/parse.js",
+    "advisory": "GHSA-vfj7-8cjw-p6xm",
+    "replacements": [
+      [
+        "      stack.push(block);",
+        "      if (stack.length >= 128) throw new RangeError('LOCKIN_BRACES_DEPTH_LIMIT: brace nesting exceeds 128 levels');\n      stack.push(block);"
+      ]
+    ],
+    "originalSha256": "e572166565f15fa6ad9865ae49d678218e32aabfd1b3720f6d0d43d39800d310",
+    "patchedSha256": "f77910db7e1a161d2fa8fbec42faba9b96d75e1a02aeb16103a6c29200e5397c"
+  },
+  {
+    "package": "braces",
+    "version": "3.0.3",
+    "file": "lib/compile.js",
+    "advisory": "GHSA-vfj7-8cjw-p6xm",
+    "replacements": [
+      [
+        "const compile = (ast, options = {}) => {",
+        "const compile = (ast, options = {}) => {\n  require('./lockin-depth-guard')(ast);"
+      ]
+    ],
+    "originalSha256": "dc98f22eee3d511785d92a00758d5f0d48efed5f5813bdecc2de430c529b5c9f",
+    "patchedSha256": "728df079d87146bf636dd81e76691b2fb8516b319c20fbb6163369a46ae93275"
+  },
+  {
+    "package": "braces",
+    "version": "3.0.3",
+    "file": "lib/expand.js",
+    "advisory": "GHSA-vfj7-8cjw-p6xm",
+    "replacements": [
+      [
+        "const expand = (ast, options = {}) => {",
+        "const expand = (ast, options = {}) => {\n  require('./lockin-depth-guard')(ast);"
+      ]
+    ],
+    "originalSha256": "41ccc196ebfa7b7781a634e721eb744e4e7bcb54cba427a7e3d6806a1b9e58f7",
+    "patchedSha256": "d09aa5391a2d227601c50ab586460e979cb21f828c7ec469a65beed836cef6e0"
+  },
+  {
+    "package": "braces",
+    "version": "3.0.3",
+    "file": "lib/stringify.js",
+    "advisory": "GHSA-vfj7-8cjw-p6xm",
+    "replacements": [
+      [
+        "module.exports = (ast, options = {}) => {",
+        "module.exports = (ast, options = {}) => {\n  require('./lockin-depth-guard')(ast);"
+      ]
+    ],
+    "originalSha256": "379f22d77bfa1478341ccd49c5e4267464aabcbba03558bab332aac23fc6f23a",
+    "patchedSha256": "fa64a88eb52630f3666e30b60295a296b0a6a46e49721ea2a734c582134e4eb6"
+  }
+]

@@ -13,9 +13,17 @@ export default defineConfig({
     screenshot: "only-on-failure",
     trace: "retain-on-failure",
   },
-  webServer: {
-    command: "node scripts/preview.mjs",
-    url: "http://127.0.0.1:4173",
-    reuseExistingServer: true,
-  },
+  webServer: [
+    {
+      command: "node scripts/preview.mjs",
+      url: "http://127.0.0.1:4173",
+      reuseExistingServer: true,
+    },
+    {
+      command: "node scripts/startup-test-server.mjs",
+      url: "http://127.0.0.1:4174",
+      reuseExistingServer: false,
+      timeout: 120000,
+    },
+  ],
 });

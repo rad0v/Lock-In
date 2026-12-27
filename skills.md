@@ -54,3 +54,14 @@ This file records the capabilities and project practices needed to build LockIn,
 - Checked official Clerk/Supabase integration documentation and recorded a separate handoff. Live services and Clerk SDK setup are deferred until the next milestone.
 - No new Codex skills/plugins or subagents were used. Android device verification is still pending; Phase 7 release checks were not implemented.
 
+## Phase 7 methods
+
+- The Supabase/Sentry/security milestone uses official Sentry/Expo/Supabase documentation, an Expo-compatible native SDK, a pure event privacy filter, and pinned dependency patches with source hashes and adversarial regression tests. Verified a clean `npm ci` reapplies the patches. The raw npm findings are retained alongside their treatment; no package versions or audit records are falsified. Supabase application/readiness is verified by the user's report. No new skill/plugin or subagent was used.
+
+- The user authorized Phase 7 and the additional UI features on 16 October, superseding the previous stop.
+- Used EAS CLI to inspect the existing preview build/environment, populate its three public app values without logging values, and build a replacement APK. Inspected APK ZIP/Hermes contents using built-in Node tools; stored only configuration-presence results.
+- Added PGlite as a development-only PostgreSQL runtime for real SQL permission/lifecycle tests with injected time and two simulated JWT subjects. Live Clerk JWT validation still requires phone/service checks.
+- Used isolated Playwright/Edge sessions for profile, History filters, compact enlarged-text checks, and a separate export without configuration to test startup recovery. Generated repo-native SVG/PNG splash/icon assets with an isolated headless browser.
+- Reviewed dependency advisories and applied supported patch updates. No new skill/plugin or subagent was used for implementation. The OpenAI Docs skill was used earlier to check the model recommendation.
+- For the 0.2.1 lock-in crash investigation, read installed React Native Modal and Reanimated layout configuration sources and related upstream Android view-lifecycle reports. Added a normal-motion dialog/navigation regression and separated configured/unconfigured exports with clean Metro transforms. The phone's crash log was not captured; successful bundling/browser tests do not establish native crash resolution.
+

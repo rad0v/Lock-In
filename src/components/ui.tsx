@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -22,10 +22,10 @@ import {
 import Feather from "@expo/vector-icons/Feather";
 import Animated, {
   useAnimatedStyle,
-  useReducedMotion,
   useSharedValue,
   withTiming,
   interpolateColor,
+  LayoutAnimationConfig,
 } from "react-native-reanimated";
 import { router } from "expo-router";
 import { color, fonts } from "../theme";
@@ -81,7 +81,7 @@ export function Label({
           fontFamily: bold ? fonts.bold : fonts.regular,
           fontSize: size,
           lineHeight: size * 1.45,
-          color: muted ? color.ink.muted : color.ink.primary,
+          color: muted ? color.ink.secondary : color.ink.primary,
         },
         style,
       ]}
@@ -131,16 +131,30 @@ export function IconButton({
   onPress: () => void;
   label: string;
 }) {
+  const { reduced } = usePreferences();
+  const press = useSharedValue(1);
+  const motion = useAnimatedStyle(() => ({
+    transform: [{ scale: press.value }],
+  }));
   return (
-    <Pressable
+    <AnimatedPressable
       accessibilityRole="button"
       accessibilityLabel={label}
-      onPress={onPress}
+      onPress={() => {
+        feedback();
+        onPress();
+      }}
+      onPressIn={() => {
+        press.value = withTiming(reduced ? 1 : 0.9, { duration: 80 });
+      }}
+      onPressOut={() => {
+        press.value = withTiming(1, { duration: 120 });
+      }}
       hitSlop={4}
-      style={s.iconButton}
+      style={[s.iconButton, motion]}
     >
       <Icon name={name} />
-    </Pressable>
+    </AnimatedPressable>
   );
 }
 export function Header({
@@ -179,7 +193,7 @@ export function Header({
         <IconButton
           name="user"
           label="Open account"
-          onPress={() => router.push("/settings")}
+          onPress={() => router.push("/profile")}
         />
       )}
     </View>
@@ -212,30 +226,36 @@ export function Screen({
     <View style={[s.screenContent, { flex: 1 }, contentStyle]}>{children}</View>
   );
   return (
-    <SafeAreaView
-      edges={["top", "left", "right"]}
-      style={[
-        s.screen,
-        { backgroundColor: setup ? color.canvas.setup : color.canvas.focus },
-      ]}
-    >
-      <KeyboardAvoidingView
-        behavior={Platform.OS === "ios" ? "padding" : "height"}
-        style={{ flex: 1 }}
+    <LayoutAnimationConfig skipExiting>
+      <SafeAreaView
+        collapsable={false}
+        edges={["top", "left", "right"]}
+        style={[
+          s.screen,
+          { backgroundColor: setup ? color.canvas.setup : color.canvas.focus },
+        ]}
       >
-        <View style={s.column}>
-          {header}
-          {body}
-          {footer && (
-            <View
-              style={[s.footer, { paddingBottom: Math.max(insets.bottom, 16) }]}
-            >
-              {footer}
-            </View>
-          )}
-        </View>
-      </KeyboardAvoidingView>
-    </SafeAreaView>
+        <KeyboardAvoidingView
+          behavior={Platform.OS === "ios" ? "padding" : "height"}
+          style={{ flex: 1 }}
+        >
+          <View style={s.column}>
+            {header}
+            {body}
+            {footer && (
+              <View
+                style={[
+                  s.footer,
+                  { paddingBottom: Math.max(insets.bottom, 16) },
+                ]}
+              >
+                {footer}
+              </View>
+            )}
+          </View>
+        </KeyboardAvoidingView>
+      </SafeAreaView>
+    </LayoutAnimationConfig>
   );
 }
 export function Button({
@@ -248,6 +268,7 @@ export function Button({
   style,
   icon,
   accessibilityLabel,
+  danger = false,
 }: {
   title: string;
   onPress: () => void;
@@ -258,6 +279,7 @@ export function Button({
   style?: StyleProp<ViewStyle>;
   icon?: IconName;
   accessibilityLabel?: string;
+  danger?: boolean;
 }) {
   const press = useSharedValue(0);
   const { reduced: reduce } = usePreferences();
@@ -268,7 +290,11 @@ export function Button({
     ],
   }));
   const dark = !light || selected;
-  const ink = dark ? "#FFFFFF" : color.ink.primary;
+  const ink = dark
+    ? "#FFFFFF"
+    : danger
+      ? color.danger.foreground
+      : color.ink.primary;
   return (
     <View
       style={[light && s.raisedBacking, disabled && { opacity: 0.45 }, style]}
@@ -276,9 +302,16 @@ export function Button({
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={accessibilityLabel || title}
-        accessibilityState={{ disabled: disabled || loading, selected }}
+        accessibilityState={{
+          disabled: disabled || loading,
+          selected,
+          busy: loading,
+        }}
         disabled={disabled || loading}
-        onPress={onPress}
+        onPress={() => {
+          feedback("light");
+          onPress();
+        }}
         onPressIn={() => {
           press.value = withTiming(reduce ? 0 : 1, {
             duration: reduce ? 0 : 80,
@@ -289,35 +322,66 @@ export function Button({
         }}
       >
         <Animated.View
+          collapsable={false}
           style={[
             s.button,
             {
               backgroundColor: dark
-                ? color.action.primary
-                : color.surface.input,
-              borderColor: color.border.strong,
+                ? danger
+                  ? color.danger.foreground
+                  : color.action.primary
+                : danger
+                  ? color.surface.logAction
+                  : color.surface.input,
+              borderColor: danger
+                ? color.danger.foreground
+                : color.border.strong,
             },
             animated,
           ]}
         >
-          {loading ? (
-            <ActivityIndicator color={ink} />
-          ) : (
-            <>
-              {icon && <Icon name={icon} tint={ink} size={18} />}
-              <Label
-                size={12}
-                bold
-                style={{
-                  color: ink,
-                  letterSpacing: light ? 0 : 0.7,
-                  textAlign: "center",
-                }}
-              >
-                {title}
-              </Label>
-            </>
-          )}
+          <View
+            collapsable={false}
+            pointerEvents="none"
+            accessibilityElementsHidden={loading}
+            importantForAccessibility={loading ? "no-hide-descendants" : "auto"}
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: 8,
+              opacity: loading ? 0 : 1,
+            }}
+          >
+            {icon && <Icon name={icon} tint={ink} size={18} />}
+            <Label
+              size={12}
+              bold
+              style={{
+                color: ink,
+                letterSpacing: light ? 0 : 0.7,
+                textAlign: "center",
+              }}
+            >
+              {title}
+            </Label>
+          </View>
+          <View
+            collapsable={false}
+            pointerEvents="none"
+            accessibilityElementsHidden={!loading}
+            importantForAccessibility={loading ? "auto" : "no-hide-descendants"}
+            style={[
+              StyleSheet.absoluteFill,
+              {
+                alignItems: "center",
+                justifyContent: "center",
+                opacity: loading ? 1 : 0,
+              },
+            ]}
+          >
+            <ActivityIndicator color={ink} animating={loading} />
+          </View>
         </Animated.View>
       </Pressable>
     </View>
@@ -402,7 +466,7 @@ export function Field({
       )}
       <View style={pill ? s.pillField : s.fieldBacking}>
         <TextInput
-          placeholderTextColor="#9D9994"
+          placeholderTextColor={color.ink.secondary}
           accessibilityLabel={label || String(props.placeholder || "")}
           {...props}
           style={[
@@ -419,6 +483,9 @@ export function Field({
   );
 }
 export function ErrorNote({ message }: { message: string }) {
+  useEffect(() => {
+    if (message) feedback("error");
+  }, [message]);
   return (
     <Label
       accessibilityRole="alert"
@@ -595,18 +662,26 @@ export function ModalCard({
   children,
   onClose,
   busy = false,
+  onHidden,
 }: {
   visible: boolean;
   title: string;
   children: React.ReactNode;
   onClose: () => void;
   busy?: boolean;
+  onHidden?: () => void;
 }) {
   const { reduced } = usePreferences();
   const [mounted, setMounted] = useState(visible);
+  const hidden = useRef(onHidden);
+  hidden.current = onHidden;
+  const notified = useRef(!visible);
   const phase = useSharedValue(0);
   useEffect(() => {
-    if (visible) setMounted(true);
+    if (visible) {
+      notified.current = false;
+      setMounted(true);
+    }
     phase.value = withTiming(visible ? 1 : 0, {
       duration: reduced ? 80 : visible ? 200 : 150,
     });
@@ -615,6 +690,23 @@ export function ModalCard({
       return () => clearTimeout(timer);
     }
   }, [visible, reduced, phase]);
+  useEffect(() => {
+    if (mounted || visible || notified.current || Platform.OS === "ios") return;
+    // RN's onDismiss is iOS-only. On Android/web, first commit visible=false,
+    // then allow the native dialog removal to reach the UI before navigation.
+    let second = 0;
+    const first = requestAnimationFrame(() => {
+      second = requestAnimationFrame(() => {
+        if (notified.current) return;
+        notified.current = true;
+        hidden.current?.();
+      });
+    });
+    return () => {
+      cancelAnimationFrame(first);
+      cancelAnimationFrame(second);
+    };
+  }, [mounted, visible]);
   const panelMotion = useAnimatedStyle(() => ({
     opacity: phase.value,
     transform: [{ scale: reduced ? 1 : 0.97 + phase.value * 0.03 }],
@@ -625,7 +717,15 @@ export function ModalCard({
       visible={mounted}
       transparent
       animationType="none"
-      onRequestClose={() => !busy && onClose()}
+      onDismiss={() => {
+        if (!visible && !notified.current) {
+          notified.current = true;
+          hidden.current?.();
+        }
+      }}
+      onRequestClose={() => {
+        if (!busy) onClose();
+      }}
     >
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : "height"}
@@ -646,6 +746,7 @@ export function ModalCard({
         />
         <Animated.View
           accessibilityViewIsModal
+          accessibilityLabel={title}
           style={[s.modalPanel, panelMotion]}
         >
           <View style={s.modalHeader}>
@@ -773,7 +874,12 @@ export function Calendar({
           return (
             <Pressable
               key={date}
-              onPress={() => onSelect?.(date)}
+              onPress={() => {
+                if (onSelect) {
+                  if (date !== selected) feedback();
+                  onSelect(date);
+                }
+              }}
               accessibilityRole={onSelect ? "button" : undefined}
               accessibilityLabel={`${formatDate(date)}${done ? ", completed" : ""}${missed ? ", missed" : ""}${paused ? ", paused" : ""}${active ? ", selected" : ""}`}
               accessibilityState={{ selected: active }}
@@ -889,7 +995,7 @@ export const s = StyleSheet.create({
   brand: { flexDirection: "row", alignItems: "center", gap: 8 },
   iconButton: {
     height: 48,
-    minWidth: 40,
+    minWidth: 48,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -1033,8 +1139,8 @@ export const s = StyleSheet.create({
   close: {
     borderWidth: 1,
     borderColor: color.ink.primary,
-    width: 40,
-    height: 40,
+    width: 48,
+    height: 48,
     alignItems: "center",
     justifyContent: "center",
   },

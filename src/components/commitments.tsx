@@ -261,6 +261,7 @@ export function LogModal({
               : "This will end this attempt now. Your history stays saved, and you can reflect and start again."}
           </Label>
           <Button
+            danger
             title={
               c.pace.kind === "weekly"
                 ? "CONFIRM MISSED DAY"
@@ -308,6 +309,7 @@ export function LogModal({
           )}
           <Button
             light
+            danger
             title={
               c.pace.kind === "weekly"
                 ? c.path === "quit"

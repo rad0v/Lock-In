@@ -26,16 +26,22 @@ export function ReminderProvider({ children }: React.PropsWithChildren) {
   const [revision, setRevision] = useState(0);
   useEffect(() => {
     if (loading) return;
-    return listenForReminder((attemptId, date) => {
-      const c = latest.current.commitments.find(
-        (c) => c.attemptId === attemptId,
+    try {
+      return listenForReminder((attemptId, date) => {
+        const c = latest.current.commitments.find(
+          (c) => c.attemptId === attemptId,
+        );
+        if (c && validDate(date))
+          router.push({
+            pathname: "/commitment/[id]",
+            params: { id: c.id, date },
+          });
+      });
+    } catch {
+      setStatus(
+        "Reminders are unavailable in this build. Your commitments are still available.",
       );
-      if (c && validDate(date))
-        router.push({
-          pathname: "/commitment/[id]",
-          params: { id: c.id, date },
-        });
-    });
+    }
   }, [loading]);
   useEffect(() => {
     if (!ready || loading || !notificationsSupported) return;

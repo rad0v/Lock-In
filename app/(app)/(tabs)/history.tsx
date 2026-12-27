@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Pressable, View } from "react-native";
+import { ActivityIndicator, Pressable, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import {
   Calendar,
@@ -9,6 +9,8 @@ import {
   Screen,
   SectionLabel,
   StatusChip,
+  Button,
+  ModalCard,
 } from "../../../src/components/ui";
 import {
   LogModal,
@@ -24,9 +26,21 @@ import {
   validDate,
 } from "../../../src/domain/commitments";
 import { useData } from "../../../src/state/data";
+import { FilterChip } from "../../../src/components/FilterChip";
+import { MotionView, StateMotion } from "../../../src/components/motion";
+import {
+  defaultHistoryFilters,
+  historyResultLabels,
+  matchesHistory,
+  type HistoryFilters,
+  type HistoryResult,
+} from "../../../src/domain/history";
 export default function History() {
   const params = useLocalSearchParams<{ date?: string }>();
-  const { snapshot, now, error, refresh } = useData();
+  const { snapshot, now, loading, error, refresh } = useData();
+  const [filters, setFilters] = useState<HistoryFilters>(defaultHistoryFilters);
+  const [draftFilters, setDraftFilters] = useState(filters);
+  const [filterOpen, setFilterOpen] = useState(false);
   const [date, setDate] = useState(
     params.date && validDate(params.date) ? params.date : dateInZone(now),
   );
@@ -34,16 +48,69 @@ export default function History() {
   useEffect(() => {
     if (params.date && validDate(params.date)) setDate(params.date);
   }, [params.date]);
-  const entries = snapshot.commitments.filter((c) => isScheduled(c, date));
+  const scheduled = snapshot.commitments.filter((c) => isScheduled(c, date));
+  const entries = scheduled.filter((c) =>
+    matchesHistory(c, filters, snapshot.checkIns, date),
+  );
+  const past = snapshot.commitments.filter(
+    (c) =>
+      (c.status === "completed" || c.status === "broken") &&
+      matchesHistory(c, filters),
+  );
+  const activeFilters = Object.values(filters).filter(
+    (v) => v !== "all",
+  ).length;
   return (
     <Screen header={<Header />} contentStyle={{ gap: 24, paddingTop: 12 }}>
       <SectionLabel>History</SectionLabel>
       {error && <Notice message={error} onRetry={() => void refresh()} />}
+      {loading && <ActivityIndicator accessibilityLabel="Loading history" />}
+      <Button
+        light
+        title={
+          activeFilters ? `FILTER RESULTS (${activeFilters})` : "FILTER RESULTS"
+        }
+        icon="sliders"
+        onPress={() => {
+          setDraftFilters(filters);
+          setFilterOpen(true);
+        }}
+      />
+      {!!activeFilters && (
+        <View style={{ gap: 12 }}>
+          <Label accessibilityLiveRegion="polite" size={13}>
+            {[
+              filters.result !== "all"
+                ? historyResultLabels[filters.result]
+                : "",
+              filters.path !== "all"
+                ? filters.path === "build"
+                  ? "Build"
+                  : "Quit"
+                : "",
+              filters.status !== "all" ? `${filters.status} attempts` : "",
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+          </Label>
+          <Button
+            light
+            title="CLEAR FILTERS"
+            onPress={() => setFilters(defaultHistoryFilters)}
+          />
+        </View>
+      )}
       <Calendar selected={date} onSelect={setDate} />
       <Label bold>{formatDate(date)}</Label>
+      <StateMotion value={`${date}-${JSON.stringify(filters)}`}>
+        <Label accessibilityLiveRegion="polite" size={12} muted>
+          {entries.length} {entries.length === 1 ? "result" : "results"} for
+          this date
+        </Label>
+      </StateMotion>
       {entries.length ? (
         entries.map((c) => (
-          <View key={c.id}>
+          <MotionView layout key={c.id}>
             <StatusChip status={c.status} />
             <TrackingRow
               commitment={c}
@@ -72,27 +139,100 @@ export default function History() {
                 View commitment →
               </Label>
             </Pressable>
-          </View>
+          </MotionView>
         ))
       ) : (
         <Label size={13} muted>
-          No commitments scheduled for this date.
+          {activeFilters
+            ? "No results match your filters for this date."
+            : "No commitments scheduled for this date."}
         </Label>
       )}
       <SectionLabel>Past attempts</SectionLabel>
-      {snapshot.commitments
-        .filter((c) => c.status === "completed" || c.status === "broken")
-        .map((c) => (
-          <CommitmentCard key={c.id} commitment={c} />
-        ))}
-      {!snapshot.commitments.some(
-        (c) => c.status === "completed" || c.status === "broken",
-      ) && (
+      {!!activeFilters && (
+        <Label muted size={12}>
+          Path and attempt status filters also apply below. Daily result filters
+          apply to the selected date above.
+        </Label>
+      )}
+      {past.map((c) => (
+        <CommitmentCard key={c.id} commitment={c} />
+      ))}
+      {!past.length && (
         <Label size={13} muted>
-          Your completed and broken attempts will stay here.
+          {activeFilters
+            ? "No past attempts match your filters."
+            : "Your completed and broken attempts will stay here."}
         </Label>
       )}
       <LogModal selection={selection} onClose={() => setSelection(null)} />
+      <ModalCard
+        visible={filterOpen}
+        title="Filter history"
+        onClose={() => setFilterOpen(false)}
+      >
+        <SectionLabel>Result for selected date</SectionLabel>
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+          {(Object.keys(historyResultLabels) as HistoryResult[]).map(
+            (value) => (
+              <FilterChip
+                key={value}
+                label={historyResultLabels[value]}
+                selected={draftFilters.result === value}
+                onPress={() =>
+                  setDraftFilters((f) => ({ ...f, result: value }))
+                }
+              />
+            ),
+          )}
+        </View>
+        <SectionLabel>Path</SectionLabel>
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+          {(["all", "build", "quit"] as const).map((value) => (
+            <FilterChip
+              key={value}
+              label={
+                value === "all"
+                  ? "Both paths"
+                  : value === "build"
+                    ? "Build"
+                    : "Quit"
+              }
+              selected={draftFilters.path === value}
+              onPress={() => setDraftFilters((f) => ({ ...f, path: value }))}
+            />
+          ))}
+        </View>
+        <SectionLabel>Attempt status</SectionLabel>
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+          {(["all", "completed", "broken"] as const).map((value) => (
+            <FilterChip
+              key={value}
+              label={
+                value === "all"
+                  ? "All attempts"
+                  : value === "completed"
+                    ? "Completed attempts"
+                    : "Broken attempts"
+              }
+              selected={draftFilters.status === value}
+              onPress={() => setDraftFilters((f) => ({ ...f, status: value }))}
+            />
+          ))}
+        </View>
+        <Button
+          title="APPLY FILTERS"
+          onPress={() => {
+            setFilters(draftFilters);
+            setFilterOpen(false);
+          }}
+        />
+        <Button
+          light
+          title="RESET FILTERS"
+          onPress={() => setDraftFilters(defaultHistoryFilters)}
+        />
+      </ModalCard>
     </Screen>
   );
 }

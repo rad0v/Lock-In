@@ -1,0 +1,40 @@
+{
+  "version": "0.2.2",
+  "versionCode": 4,
+  "verifiedAt": "2026-10-16T16:46:28.075Z",
+  "checks": {
+    "cleanInstall": "passed; all seven patches reapplied",
+    "typecheck": "passed",
+    "automatedTests": 56,
+    "browserJourneys": 15,
+    "expoCompatibility": "passed",
+    "webExport": "passed",
+    "androidHermesAndSourceMaps": "passed",
+    "sentryNativeConfiguration": "passed",
+    "sentryAuthentication": "successful",
+    "supabaseReadiness": "all true by user report",
+    "security": "two published fixes; two verified local mitigations; raw audit retains 20 high paths",
+    "sentrySourceMapUpload": "passed live upload to configured project with debug ID",
+    "finalEasBuild": "passed; source maps and native symbols uploaded",
+    "downloadedApk": "passed; four public values, preview environment, Sentry libraries, no upload token in bundle/config"
+  },
+  "phoneAcceptance": "pending",
+  "sentryEventReceipt": "pending",
+  "source": {
+    "index.js": "33cea77a74b48ef22f5e492670d4a84a0ff03f2bd2bcda77bad3a2ebcc48e486",
+    "app.config.js": "85195300c5c174f956dee4dbb029f0612bf5524b8190d3eed62563af8dec2b35",
+    "metro.config.js": "58694551ef28c03990de8372a1dd7a7dc16475839d4603b2b6db100f5af9b6cb",
+    "src/lib/crash-reporting.ts": "1809745837aecded5e7f10a6ec08591f67f5928ca978ac14b6a473f358fc3c13",
+    "src/lib/crash-privacy.ts": "67e44fad0c41e4830e9bdc06c653385c1c65c5911f1d157950946e5bb50932bd",
+    "src/screens/CreateCommitment.tsx": "f6749e2ff8d7936ed132ae139617ded9917548e2254a2cf6b7f6df26e7d30d9f",
+    "src/components/ui.tsx": "3e9584e31044cf570039253460c546de9051af2e6838d116ebc9218e71923ae9",
+    "security/dependency-patches.json": "5045cdac2a26ca8249bf724c4eecae95d0995f71c5ebb5c45f7ca2068deb0036",
+    "package.json": "fc1723dd67ec32fef553d65982c1a742f9adf702bfae01355c391082cbbb308b",
+    "package-lock.json": "a09e4a9ba5eec0a696a09d3acefae14fc0ea6c4b4ec5d9496b92954173a04a75",
+    "app.json": "34016fa22838cbdc68c02635ae273635e12b254d74d1262f9b54b6a4109742c9"
+  },
+  "buildId": "fb0c0953-bb36-43eb-9ca4-5f954addb533",
+  "buildStatus": "FINISHED",
+  "apk": "https://expo.dev/artifacts/eas/HoF9ufMQ6xyMSieZhsMCYGIX5oMB_cBtHETQS-Zzx8E.apk",
+  "apkSha256": "c2dc27eb04386c781cbb02c199d44f9a87489f6559db092a944762a1bd3851b0"
+}

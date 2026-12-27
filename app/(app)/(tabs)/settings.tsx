@@ -1,5 +1,12 @@
 import React, { useEffect, useState } from "react";
 import { Linking, Switch, View } from "react-native";
+import { router } from "expo-router";
+import { feedback } from "../../../src/lib/feedback";
+import Constants from "expo-constants";
+import {
+  crashReportingEnabled,
+  sendDiagnosticReport,
+} from "../../../src/lib/crash-reporting";
 import {
   Button,
   Card,
@@ -44,6 +51,7 @@ export default function Settings() {
     setMessage("");
     try {
       await action();
+      feedback();
     } catch (e) {
       setError(
         e instanceof Error
@@ -95,6 +103,12 @@ export default function Settings() {
           </View>
         </View>
         <Divider />
+        <Button
+          light
+          title="VIEW PROFILE"
+          icon="user"
+          onPress={() => router.push("/profile")}
+        />
         <Label size={13} muted>
           {identity?.mode === "device"
             ? "Your commitments are stored on this device and are not synced to an account."
@@ -173,9 +187,9 @@ export default function Settings() {
           />
         </View>
         <Label size={13} muted>
-            {notificationsSupported
-              ? "A quiet nudge at your chosen time in each commitment’s time zone. Reminders stop when you pause, finish, or break an attempt."
-              : "Reminders need a LockIn development build on Android. You can choose your time here."}
+          {notificationsSupported
+            ? "A quiet nudge at your chosen time in each commitment’s time zone. Reminders stop when you pause, finish, or break an attempt."
+            : "Reminders need a LockIn development build on Android. You can choose your time here."}
         </Label>
         <Field
           label="Reminder time (24-hour)"
@@ -242,13 +256,40 @@ export default function Settings() {
         </Label>
       )}
       {!!error && <ErrorNote message={error} />}
+      {Constants.expoConfig?.extra?.appEnvironment === "preview" &&
+        crashReportingEnabled && (
+          <Card>
+            <Label bold>Preview diagnostics</Label>
+            <Label size={13} muted>
+              Send a sample error report to verify crash reporting. The app
+              stays open.
+            </Label>
+            <Button
+              light
+              title="SEND TEST REPORT"
+              loading={saving}
+              onPress={() =>
+                void savePreference(async () => {
+                  if (!(await sendDiagnosticReport()))
+                    throw new Error(
+                      "The report could not be sent yet. Check your connection and retry.",
+                    );
+                  setMessage(
+                    "Test report processed. Check the diagnostic.test event in Sentry to confirm receipt.",
+                  );
+                })
+              }
+            />
+          </Card>
+        )}
       <Button
         light
+        danger
         title={identity?.mode === "device" ? "LEAVE LOCAL SESSION" : "SIGN OUT"}
         onPress={() => setConfirm(true)}
       />
       <Label size={11} muted style={{ textAlign: "center" }}>
-        LockIn · 0.1.0
+        LockIn · {Constants.expoConfig?.version || "0.2.0"}
       </Label>
       <ModalCard
         visible={confirm}
@@ -264,6 +305,7 @@ export default function Settings() {
             : "Your private data will be cleared from this device’s cache."}
         </Label>
         <Button
+          danger
           title={identity?.mode === "device" ? "LEAVE SESSION" : "SIGN OUT"}
           loading={busy}
           onPress={() => void exit()}

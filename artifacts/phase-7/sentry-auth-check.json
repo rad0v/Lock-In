@@ -1,0 +1,9 @@
+{
+  "checkedAt": "2026-10-16T16:46:54.708Z",
+  "verification": "sentry-cli info --config-status-json",
+  "authSuccessful": true,
+  "authType": "token",
+  "scopeDetailsAvailable": false,
+  "easPreviewTokenPresent": true,
+  "tokenValueLogged": false
+}

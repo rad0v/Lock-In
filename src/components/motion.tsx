@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from "react";
 import { type StyleProp, type ViewStyle } from "react-native";
 import Animated, {
   FadeIn,
+  FadeInDown,
   FadeOut,
   LinearTransition,
   useAnimatedStyle,
@@ -21,7 +22,14 @@ export function MotionView({
   const { reduced } = usePreferences();
   return (
     <Animated.View
-      entering={FadeIn.duration(reduced ? 80 : 200)}
+      collapsable={false}
+      entering={
+        reduced
+          ? FadeIn.duration(80)
+          : FadeInDown.duration(220).withInitialValues({
+              transform: [{ translateY: 8 }],
+            })
+      }
       exiting={FadeOut.duration(reduced ? 80 : 160)}
       layout={layout && !reduced ? LinearTransition.duration(220) : undefined}
       style={style}
@@ -56,7 +64,11 @@ export function StateMotion({
     opacity: 0.5 + phase.value * 0.5,
     transform: [{ scale: reduced || !settle ? 1 : 0.97 + phase.value * 0.03 }],
   }));
-  return <Animated.View style={[style, animated]}>{children}</Animated.View>;
+  return (
+    <Animated.View collapsable={false} style={[style, animated]}>
+      {children}
+    </Animated.View>
+  );
 }
 export function LockSettle({
   children,
@@ -71,5 +83,9 @@ export function LockSettle({
     opacity: 0.5 + phase.value * 0.5,
     transform: [{ scale: reduced ? 1 : 0.97 + phase.value * 0.03 }],
   }));
-  return <Animated.View style={animated}>{children}</Animated.View>;
+  return (
+    <Animated.View collapsable={false} style={animated}>
+      {children}
+    </Animated.View>
+  );
 }

@@ -3,7 +3,8 @@
     "name": "LockIn",
     "slug": "lockin",
     "scheme": "lockin",
-    "version": "0.1.0",
+    "version": "0.2.2",
+    "icon": "./assets/icon.png",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "backgroundColor": "#F4F1EA",
@@ -12,12 +13,34 @@
       "expo-font",
       "expo-secure-store",
       "expo-web-browser",
-      "expo-splash-screen",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#F4F1EA",
+          "image": "./assets/splash.png",
+          "imageWidth": 200,
+          "resizeMode": "contain"
+        }
+      ],
       "expo-notifications",
-      "@clerk/expo"
+      "@clerk/expo",
+      "@sentry/react-native"
     ],
     "android": {
-      "package": "com.lockin.habits"
+      "package": "com.lockin.habits",
+      "versionCode": 4,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/splash.png",
+        "backgroundColor": "#F4F1EA"
+      },
+      "permissions": [
+        "android.permission.POST_NOTIFICATIONS"
+      ],
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
+      ]
     },
     "web": {
       "bundler": "metro",

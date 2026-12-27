@@ -19,7 +19,7 @@ export default function TabLayout() {
         headerShown: false,
         animation: reduced ? "none" : "fade",
       }}
-      tabBar={({ state, navigation }) => (
+      tabBar={({ state, emitter, navigateToTab }) => (
         <View
           style={{
             backgroundColor: color.canvas.focus,
@@ -47,14 +47,14 @@ export default function TabLayout() {
                   accessibilityState={{ selected: active }}
                   key={route.key}
                   onPress={() => {
-                    const event = navigation.emit({
+                    const event = emitter.emit({
                       type: "tabPress",
                       target: route.key,
                       canPreventDefault: true,
                     });
                     if (!active && !event.defaultPrevented) {
                       feedback();
-                      navigation.navigate(route.name);
+                      navigateToTab(route.key);
                     }
                   }}
                   style={{

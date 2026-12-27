@@ -1,6 +1,8 @@
 # Clerk + Supabase connection handoff
 
-15 October 2026. The user selected **Clerk for sign-in** and **Supabase for app data**, with connection after Phase 6. This integration is the next separate milestone; Phase 7 remains unstarted.
+Updated 16 October 2026. The user selected **Clerk for sign-in** and **Supabase for app data**. Basic integration is working by user report; Phase 7 is now authorized. See [release handoff](release-checklist.md) for the latest migration and acceptance steps.
+
+**Latest:** the user reports applying `202610160002_release_hardening.sql` after enabling Cron and receiving `true` for all checks in `supabase/checks/release_readiness.sql`, including the most recent scheduled run. The database configuration step is complete by user verification. Keep account/session/isolation/lifecycle acceptance for the final installed build; the SQL checks do not simulate real Clerk sign-in.
 
 ## Current boundary
 
@@ -16,7 +18,9 @@ The first cloud save failure was traced to `EXPO_PUBLIC_SUPABASE_URL` containing
 
 The user then confirmed that phone login and commitment creation work after these fixes. A later `Load commitments` request returned `42501` (`permission denied for function lockin_snapshot`). The migration grants this function to `authenticated` only, and the same denial occurred in an earlier anonymous probe. The role and token of the failing phone request are not yet known. If the error happens only as the session starts, investigate token readiness; if it persists, verify Clerk's Supabase integration, Supabase's Clerk third-party provider, and the token's `role: authenticated` claim. Do not grant the function to `anon` to hide the problem.
 
-Remaining acceptance checks are reliable cloud loading after sign-in/session restoration, sign-out/sign-in persistence, a second account seeing none of the first account's data, check-ins, pause/resume, failure/restart, and expiry/completion behavior in cloud mode. The user will provide direction on the remaining work before Phase 7.
+Remaining acceptance checks are reliable cloud loading after sign-in/session restoration, sign-out/sign-in persistence, a second account seeing none of the first account's data, check-ins, pause/resume, failure/restart, and expiry/completion behavior in cloud mode. Phase 7 now prevents null-token requests from falling back to anonymous access and provides an actionable permission error. Live provider/role verification remains necessary if that error persists.
+
+The original preview APK did not contain the three public app values and its EAS preview environment was empty. Preview is now populated, and remote builds validate configuration before producing an APK. Production has a separate environment and requires a Clerk live key.
 
 ## Dashboard configuration to verify if cloud loading keeps failing
 
@@ -30,8 +34,8 @@ Remaining acceptance checks are reliable cloud loading after sign-in/session res
 
 1. Configure the Clerk and Supabase dashboard settings listed above.
 2. Verify the applied Clerk-compatible migration with a live account and data test. Never ship a service-role key.
-3. Port the tested lifecycle rules to transactional server functions: lock, check-in, explicit failure, pause, resume, expiry, reflection/restart, and completion. Persist pause intervals, lifecycle events, private reflections, attempt links, and per-date outcomes. Use server time, preserve idempotency, and reconcile before writes/reads plus a scheduled expiry job.
-4. Adapt the cloud repository and account cache to Clerk identity. Keep local device data separate, unless the user explicitly chooses a migration flow. Cancel reminders and clear private account caches/drafts on sign-out or account change.
+3. Apply `202610160002_release_hardening.sql` after enabling pg_cron in Supabase. Server lifecycle functions are implemented and tested locally; this follow-up strengthens validation, permissions, transaction serialization and background reconciliation. Verify successful Cron runs after application. Do not rerun the initial table-creation migration.
+4. Verify the Clerk-scoped repository/cache in live sessions. Device data stays separate; queued cloud cache/draft writes are now blocked after logout and account changes.
 5. Verify native redirects in an installed app, two-user data isolation, expired sessions, denied writes, rollback/retry behavior, and parity with local lifecycle tests.
 
 ## Official references checked

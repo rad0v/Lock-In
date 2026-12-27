@@ -1,0 +1,8 @@
+{
+  "apk": "artifacts/phase-7/original.apk",
+  "configurationBundled": {
+    "EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY": false,
+    "EXPO_PUBLIC_SUPABASE_URL": false,
+    "EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY": false
+  }
+}

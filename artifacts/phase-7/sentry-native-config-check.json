@@ -1,0 +1,8 @@
+{
+  "sentryAndroidPlugin": true,
+  "sourceMapHook": true,
+  "nativeSymbolUploads": true,
+  "nativeSourceUploadsDisabled": true,
+  "uploadTokenEmbedded": false,
+  "nativeRuntimeReceipt": "pending installed APK test"
+}

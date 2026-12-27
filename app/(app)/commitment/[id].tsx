@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import {
@@ -40,8 +40,12 @@ import {
 import { useData } from "../../../src/state/data";
 import { color } from "../../../src/theme";
 import { LockSettle, StateMotion } from "../../../src/components/motion";
+import { markCrashStage } from "../../../src/lib/crash-reporting";
 
 export default function Detail() {
+  useEffect(() => {
+    markCrashStage("commitment.details");
+  }, []);
   const {
     id,
     date: requestedDate,

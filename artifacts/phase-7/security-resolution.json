@@ -1,0 +1,64 @@
+{
+  "checkedAt": "2026-10-16T16:42:25.132Z",
+  "rawNpmCounts": {
+    "info": 0,
+    "low": 0,
+    "moderate": 0,
+    "high": 20,
+    "critical": 0,
+    "total": 20
+  },
+  "publishedFixes": {
+    "decode-uri-component": "0.5.0",
+    "uuid": "11.1.1"
+  },
+  "localMitigations": [
+    {
+      "package": "braces",
+      "advisory": "GHSA-vfj7-8cjw-p6xm"
+    },
+    {
+      "package": "node-forge",
+      "advisory": "GHSA-86w9-cpqp-85rv"
+    }
+  ],
+  "unmitigatedFindings": [],
+  "verifiedPatchFiles": [
+    {
+      "package": "query-string",
+      "file": "index.js",
+      "sha256": "95deb067a2aa6a6fa4fa37c51571d0d9e485bb68d53e3180853a6a5797c4d83f"
+    },
+    {
+      "package": "node-forge",
+      "file": "lib/rsa.js",
+      "sha256": "7c19e8ab34be48c07bbf90a5665107c310085874817dbaefd2199e248716e0b9"
+    },
+    {
+      "package": "braces",
+      "file": "lib/lockin-depth-guard.js",
+      "sha256": "3d14b41bd4576f0900abd6713d4ce872571f2307a47be11a81f6849485f5a2a2"
+    },
+    {
+      "package": "braces",
+      "file": "lib/parse.js",
+      "sha256": "f77910db7e1a161d2fa8fbec42faba9b96d75e1a02aeb16103a6c29200e5397c"
+    },
+    {
+      "package": "braces",
+      "file": "lib/compile.js",
+      "sha256": "728df079d87146bf636dd81e76691b2fb8516b319c20fbb6163369a46ae93275"
+    },
+    {
+      "package": "braces",
+      "file": "lib/expand.js",
+      "sha256": "d09aa5391a2d227601c50ab586460e979cb21f828c7ec469a65beed836cef6e0"
+    },
+    {
+      "package": "braces",
+      "file": "lib/stringify.js",
+      "sha256": "fa64a88eb52630f3666e30b60295a296b0a6a46e49721ea2a734c582134e4eb6"
+    }
+  ],
+  "note": "Raw npm findings remain because braces/node-forge have no published fixed version. Local patches are verified by source hashes and regression tests; these findings are not claimed as removed from npm audit."
+}

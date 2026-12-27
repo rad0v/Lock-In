@@ -1,0 +1,22 @@
+{
+  "version": "0.2.1",
+  "versionCode": 3,
+  "buildId": "c9d1e6a9-c238-4724-b2d3-9cfc35c9506d",
+  "reportedBehavior": "Installed APK saves commitment then closes; saved details open after relaunch.",
+  "checks": {
+    "typecheck": "passed",
+    "automatedTests": 49,
+    "browserJourneys": 15,
+    "webExport": "passed; clean transform cache",
+    "androidHermesExport": "passed; clean transform cache"
+  },
+  "nativeCrashLogCaptured": false,
+  "phoneAcceptance": "pending",
+  "source": {
+    "src/screens/CreateCommitment.tsx": "d58f110afd50710a470cb92cea7f6f71bd6ef61d4389b9120e6ece468ce22a6f",
+    "src/components/ui.tsx": "3e9584e31044cf570039253460c546de9051af2e6838d116ebc9218e71923ae9",
+    "src/components/motion.tsx": "93faadc215434d0523360cb2c5e422f69eb20f2217aa3578aa9b5173b7efb298",
+    "app.json": "77c1ed3de2f2ddd520723b639e4b12e9a5cd5f24ba5b208c20387b2e979a04f1",
+    "package.json": "a5e0e582c6569c5a63b5957614626577b0248b4678b2b747d657ab991c326ad1"
+  }
+}

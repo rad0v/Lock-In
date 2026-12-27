@@ -1,6 +1,6 @@
-# Phase 6 — Local Testing Handoff
+# LockIn — Testing Handoff
 
-16 October 2026. Phases 5–6 are implemented locally. **Stop before Phase 7.** Clerk + Supabase connection is the next milestone.
+16 October 2026. Phases 5–6 and basic Clerk/Supabase integration are implemented. Phase 7 and the additional feature list are now authorized and underway. The [release handoff](release-checklist.md) is the current source for the APK fix, follow-up SQL and remaining acceptance gates. The local flow checklist below remains useful.
 
 ## Try the app
 
@@ -46,8 +46,12 @@ The user reports working Clerk login and cloud commitment creation on the phone 
 
 A later `Load commitments` call returned `42501` (`permission denied for function lockin_snapshot`). On the next authorized cloud test, record whether this happens only briefly after sign-in/startup or on every refresh. The request must use a Clerk token with Supabase's `authenticated` role; the exact cause on the phone has not yet been established. Keep the function restricted to authenticated users.
 
-## Phase 7 boundary
+## Phase 7 status
 
-No release quality phase, store setup, APK release, broad accessibility/security audit or dependency upgrade campaign was performed. The existing dependency audit reports 29 advisories (18 high, 11 moderate), including transitive Expo/Metro and URI decoding dependencies. [The Phase 4 snapshot](../artifacts/phase-4/dependency-audit.json) remains the baseline; no incompatible forced downgrade was applied. Resolve supported updates during the authorized release phase.
+Current 0.2.2 milestone: clean dependency installation reapplies six pinned patch files; 56 automated tests pass, covering private crash-event filtering, build-only token checks and security regressions in addition to the domain/SQL cases. Supabase readiness checks all returned true by user report. Use Settings → Preview diagnostics → Send test report in the final installed APK, then verify receipt and readable frames in Sentry before production acceptance. See [crash reporting](crash-reporting.md) and [security resolution](dependency-security.md) for the exact scope and remaining checks.
+
+For the 0.2.1 creation hotfix, install over 0.2.0 without clearing data. Create both Build and Quit commitments, confirm that the dialog closes and details open without the app closing, return to Focus and create another, then force-close/reopen and verify each exists once. Repeat once with Reduce motion enabled. Existing saved commitments must still open. This phone check remains pending; the new browser regression verifies the dialog/navigation order and one-save/reload behavior but cannot reproduce a native Android crash.
+
+Phase 7 now includes startup/build checks, a replacement internal APK, missing-token and cache/logout protection, PostgreSQL permission/lifecycle tests, touch-target/contrast/busy-state improvements, and new feature journeys. Supported dependency patches were applied; the [current audit](../artifacts/phase-7/dependency-audit.json) still reports 31 advisories (19 high, 12 moderate). Device, live-cloud and production/dependency gates remain open; Phase 7 is not complete. See [the release handoff](release-checklist.md).
 
 Official notification reference: [Expo SDK 57 Notifications](https://docs.expo.dev/versions/v57.0.0/sdk/notifications/).

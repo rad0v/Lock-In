@@ -1,5 +1,4 @@
 import React, { useEffect } from "react";
-import { ActivityIndicator, View } from "react-native";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import * as SplashScreen from "expo-splash-screen";
@@ -14,26 +13,16 @@ import { tokenCache } from "@clerk/expo/token-cache";
 import { SessionProvider, useSession } from "../src/state/session";
 import { color } from "../src/theme";
 import { PreferencesProvider, usePreferences } from "../src/state/preferences";
+import { StartupBoundary, StartupScreen } from "../src/components/Startup";
 
-void SplashScreen.preventAutoHideAsync();
+void SplashScreen.preventAutoHideAsync().catch(() => {});
 function Routes() {
   const { identity, loading } = useSession();
   const { reduced } = usePreferences();
   useEffect(() => {
-    if (!loading) void SplashScreen.hideAsync();
+    void SplashScreen.hideAsync().catch(() => {});
   }, [loading]);
-  if (loading)
-    return (
-      <View
-        style={{
-          flex: 1,
-          backgroundColor: color.canvas.setup,
-          justifyContent: "center",
-        }}
-      >
-        <ActivityIndicator color={color.ink.primary} />
-      </View>
-    );
+  if (loading) return <StartupScreen />;
   return (
     <Stack
       screenOptions={{
@@ -56,17 +45,20 @@ function Routes() {
     </Stack>
   );
 }
-export default function Root() {
+function AppRoot() {
   const [loaded, error] = useFonts({
     Inter_400Regular,
     Inter_500Medium,
     Inter_600SemiBold,
     Inter_700Bold,
   });
-  if (!loaded && !error) return null;
   const clerkKey = process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY;
-  if (!clerkKey)
-    throw new Error("EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY is missing.");
+  useEffect(() => {
+    if ((loaded || error) && !clerkKey)
+      void SplashScreen.hideAsync().catch(() => {});
+  }, [loaded, error, clerkKey]);
+  if (!loaded && !error) return null;
+  if (!clerkKey) return <StartupScreen failed />;
   return (
     <ClerkProvider publishableKey={clerkKey} tokenCache={tokenCache}>
       <SafeAreaProvider>
@@ -78,5 +70,12 @@ export default function Root() {
         </PreferencesProvider>
       </SafeAreaProvider>
     </ClerkProvider>
+  );
+}
+export default function Root() {
+  return (
+    <StartupBoundary>
+      <AppRoot />
+    </StartupBoundary>
   );
 }
